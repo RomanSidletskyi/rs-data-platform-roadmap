@@ -7,6 +7,7 @@ These guides expand capabilities that need more than a syntax reminder. Each inc
 - [Incremental processing](04_incremental_processing.md)
 - [Query performance and optimization](query-performance/README.md)
 - [Snowflake ingestion](Snowflake_ingestion.md)
+- [Ingestion deep dives: files, producers, and delivery reliability](ingestion/README.md)
 - [Snowflake Semi-Structured Data — Complete Guide (Senior Cheat Sheet)](Snowflake_semi_structured_data.md)
 - [Semi-structured performance: micro-partitions, pruning, and FLATTEN](semi_structured_performance.md)
 - [Snowflake dynamic tables](Snowflake_dynamic_tables.md)

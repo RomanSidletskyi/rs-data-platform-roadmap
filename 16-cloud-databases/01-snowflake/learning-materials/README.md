@@ -16,6 +16,7 @@ If you are unsure where to begin, follow the Guide's phases. If you already have
 
 - [Quick references](reference/README.md): concise syntax, functions, object types, loading, processing, and recovery.
 - [Deep dives](deep-dives/README.md): behavior, worked examples, limitations, and alternatives.
+- [Ingestion deep dives](deep-dives/ingestion/README.md): object storage, producers, delivery completeness, access, monitoring, and recovery.
 - [Query performance and optimization](deep-dives/query-performance/README.md): diagnosis, metrics, SQL patterns, caches, costed features, production cases, and architecture decisions.
 - [Iceberg and External Tables](deep-dives/iceberg-and-external-tables/README.md): table-pattern comparison, catalog ownership, refresh, and detailed guides.
 - [Architecture guides](architecture/README.md): platform boundaries, options, consequences, and decision checklists.

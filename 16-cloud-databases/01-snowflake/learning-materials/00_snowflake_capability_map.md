@@ -52,6 +52,8 @@ Not every capability needs all three. Follow the links that exist and expand a t
 | Internal and external stages | Named locations for loading or unloading files | Cloud object storage concepts | [Quick reference: loading](reference/03_loading_and_operations.md); [Detailed loading guide](deep-dives/03_data_loading_patterns.md) | External access needs secure integrations and explicit cloud permissions |
 | File formats | Parsing rules for CSV, JSON, Parquet, and other supported files | Stage and schema concepts | [Quick reference: loading](reference/03_loading_and_operations.md) | Loose parsing can silently accept bad data; strict parsing can block a batch |
 | `COPY INTO` | Bulk file ingestion or export | Stages, file formats, load history | [Quick reference](reference/03_loading_and_operations.md); [Detailed loading guide](deep-dives/03_data_loading_patterns.md) | Throughput and simplicity versus latency, reject handling, and replay design |
+| Object-storage delivery | Publish complete, replayable file deliveries from Kafka, CDC, or REST producers | Object storage, producer identity, delivery contract | [Files in object storage deep dive](deep-dives/ingestion/01_files_in_object_storage.md); [Azure Blob hands-on](deep-dives/ingestion/03_hands_on_azure_blob_delivery.md) | File layout and rotation trade-offs; a visible object does not prove batch completeness |
+| Late data and corrections | Reconcile late arrivals and source corrections across landing, Snowflake raw, and dbt | Event time, arrival time, source key/order | [Late data, corrections, and replay](deep-dives/ingestion/02_late_data_corrections_and_replay.md) | Load success is not correction success; old business dates may need recomputation |
 | Snowpipe | Managed continuous file ingestion pattern | Stage, event notifications, monitoring | [Detailed loading guide](deep-dives/03_data_loading_patterns.md) | Lower operational polling burden, but still needs completeness and cost controls |
 | Snowpipe Streaming | Low-latency row-oriented ingestion through supported interfaces | Event and offset semantics | [Detailed loading guide](deep-dives/03_data_loading_patterns.md) | Lower latency can increase operational and producer-side complexity |
 | Storage integrations | Managed trust between Snowflake and external cloud storage | IAM and network basics | [Quick reference: loading](reference/03_loading_and_operations.md); [Architecture: security](architecture/04_security_governance.md) | Safer than embedded long-lived credentials, but trust scope must be narrow |
@@ -161,6 +163,10 @@ The links below are the file-level inventory. Collection READMEs are included as
 - [Query performance overview](deep-dives/05_query_performance.md)
 - [Snowflake dynamic tables](deep-dives/Snowflake_dynamic_tables.md)
 - [Snowflake ingestion](deep-dives/Snowflake_ingestion.md)
+- [Ingestion deep dives index](deep-dives/ingestion/README.md)
+- [Files in object storage: publish, verify, and operate](deep-dives/ingestion/01_files_in_object_storage.md)
+- [Late data, corrections, and replay](deep-dives/ingestion/02_late_data_corrections_and_replay.md)
+- [Hands-on: publish and verify a delivery in Azure Blob Storage](deep-dives/ingestion/03_hands_on_azure_blob_delivery.md)
 - [Snowflake performance](deep-dives/Snowflake_performance.md)
 - [Snowflake Semi-Structured Data — Complete Guide (Senior Cheat Sheet)](deep-dives/Snowflake_semi_structured_data.md)
 - [Semi-structured performance](deep-dives/semi_structured_performance.md)

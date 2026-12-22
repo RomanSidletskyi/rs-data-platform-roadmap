@@ -14,6 +14,8 @@ Snowflake ingestion usually consists of these layers:
 
 Snowpipe loads files **as soon as they are available in a stage**, which makes it suitable for micro-batch ingestion rather than large scheduled batch loads.
 
+For the producer side of this flow—Kafka sinks, database CDC, REST extractors, object layout, access, delivery completeness, monitoring, and recovery—see [Files in object storage: publish, verify, and operate](ingestion/01_files_in_object_storage.md). This guide remains the overview for Snowflake loading; the linked deep dive stops when objects are ready for Snowflake to consume.
+
 ```mermaid
 flowchart LR
     INT[Storage integration<br/>trust to cloud IAM] --> STG[External stage<br/>URL + integration]
@@ -442,7 +444,7 @@ Use carefully:
 - replay
 - controlled reloads
 
-Warning: `FORCE = TRUE` into a table that already holds those rows creates duplicates. Load into an isolated replay table, reconcile, then merge idempotently on a business key. See the [replay procedure](../architecture/Data_platform_architecture.md#9-replay-strategy).
+Warning: `FORCE = TRUE` into a table that already holds those rows creates duplicates. Load into an isolated replay table, reconcile, then merge idempotently on a business key. See the [replay procedure](../architecture/Data_platform_architecture.md#9-replay-strategy) and the [cross-layer guide to late data, corrections, and replay](ingestion/02_late_data_corrections_and_replay.md).
 
 ```mermaid
 flowchart LR

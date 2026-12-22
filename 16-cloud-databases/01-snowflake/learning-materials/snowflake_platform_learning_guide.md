@@ -68,13 +68,13 @@ The estimates below follow the [progress tracker](../PROGRESS.md). They describe
 
 **Estimated study time:** about 10 hours.
 
-**Study:** [SQL, dates, and semi-structured functions](reference/01_sql_dates_and_semistructured.md), [semi-structured data reference](reference/01_semi_structured_data.md), [Complete Guide (Senior Cheat Sheet)](deep-dives/Snowflake_semi_structured_data.md), [semi-structured performance](deep-dives/semi_structured_performance.md), [Snowflake SQL](reference/snowflake_sql.md), [Snowflake functions](reference/snowflake_functions.md), [loading reference](reference/03_loading_and_operations.md), [data loading patterns](deep-dives/03_data_loading_patterns.md), [Snowflake ingestion](deep-dives/Snowflake_ingestion.md), and [ingestion architecture](architecture/03_data_ingestion_processing.md).
+**Study:** [SQL, dates, and semi-structured functions](reference/01_sql_dates_and_semistructured.md), [semi-structured data reference](reference/01_semi_structured_data.md), [Complete Guide (Senior Cheat Sheet)](deep-dives/Snowflake_semi_structured_data.md), [semi-structured performance](deep-dives/semi_structured_performance.md), [Snowflake SQL](reference/snowflake_sql.md), [Snowflake functions](reference/snowflake_functions.md), [loading reference](reference/03_loading_and_operations.md), [data loading patterns](deep-dives/03_data_loading_patterns.md), [Snowflake ingestion overview](deep-dives/Snowflake_ingestion.md), [files in object storage](deep-dives/ingestion/01_files_in_object_storage.md), [late data, corrections, and replay](deep-dives/ingestion/02_late_data_corrections_and_replay.md), [Azure Blob hands-on](deep-dives/ingestion/03_hands_on_azure_blob_delivery.md), and [ingestion architecture](architecture/03_data_ingestion_processing.md).
 
-**Build understanding of:** SQL context and type behavior, dates and timestamps, JSON/`VARIANT` and `FLATTEN`, stages and file formats, `COPY INTO`, Snowpipe options, storage integrations, unload, and replay boundaries.
+**Build understanding of:** SQL context and type behavior, dates and timestamps, JSON/`VARIANT` and `FLATTEN`, source producers and object-storage delivery contracts, event time versus arrival time, correction and replay policies, stages and file formats, `COPY INTO`, Snowpipe options, storage integrations, unload, and replay boundaries.
 
 **Practice:** complete [task set 02: SQL and semi-structured data](../simple-tasks/02_sql_and_semi_structured/README.md) and [task set 03: ingestion and replay](../simple-tasks/03_ingestion_and_replay/README.md). Start [P01: Cricket JSON medallion](../end-to-end-projects/P01_cricket_json_medallion/README.md) if you want a guided implementation.
 
-**Checkpoint:** describe and verify a path from file to queryable table. Explain how malformed records, duplicate files, and reruns are handled.
+**Checkpoint:** describe and verify a path from a producer through a complete, readable object-storage delivery to a queryable Snowflake table. Explain how missing or malformed files, late corrections, affected-date recomputation, duplicate deliveries, and reruns are detected and handled.
 
 **Level lenses:** Junior practices SQL and file loading; Middle designs replayable ingestion; Senior compares ingestion options using freshness, error handling, and cost; Architect sets data movement contracts and trust boundaries.
 
