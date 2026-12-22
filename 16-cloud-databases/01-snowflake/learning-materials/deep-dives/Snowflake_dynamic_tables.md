@@ -125,6 +125,57 @@ When you create a dynamic table, Snowflake does not treat it as a normal view.
 
 It creates a materialized table object whose contents are maintained by Snowflake refresh logic.
 
+### Storage, table type, and pruning
+
+This guide's regular `DYNAMIC TABLE` is a Snowflake-managed table, not a view. Its result is physically stored in Snowflake and, like other standard Snowflake tables, is automatically organized into micro-partitions. Refreshes change the stored result; they do not turn the object into a different kind of storage.
+
+The default is a **permanent** dynamic table, unless it is created in a transient schema or database, where tables are transient by definition. You can also choose `TRANSIENT` explicitly:
+
+```sql
+CREATE TRANSIENT DYNAMIC TABLE stg_orders_clean
+  TARGET_LAG = '5 minutes'
+  WAREHOUSE = transform_wh
+  DATA_RETENTION_TIME_IN_DAYS = 1
+  CLUSTER BY (order_date)
+AS
+SELECT
+    order_id,
+    CAST(order_ts AS DATE) AS order_date,
+    amount
+FROM raw_orders;
+```
+
+Both permanent and transient dynamic tables support Time Travel. `DATA_RETENTION_TIME_IN_DAYS` controls how long historical versions can be queried or cloned; it does not control how long the current table exists. The supported maximum depends on the table type and Snowflake edition: permanent tables support up to 90 days on editions that allow it, while transient tables support 0 or 1 day. The default is generally 1 day, subject to inherited account/database/schema settings.
+
+```sql
+SELECT *
+FROM stg_orders_clean AT (OFFSET => -3600);
+```
+
+This reads the dynamic table's own stored state from about an hour earlier, if that version is within its retention period. It does **not** rerun the dynamic-table query against historical versions of its upstream tables.
+
+| Property | Permanent dynamic table | Transient dynamic table |
+|---|---|---|
+| Exists until explicitly dropped | Yes | Yes |
+| Micro-partitions and query pruning | Yes | Yes |
+| Time Travel | Supported; retention depends on edition and configuration | Supported; 0 or 1 day |
+| Fail-safe after Time Travel | 7 days | None |
+| Typical fit | Important curated data needing stronger recovery | Rebuildable staging/intermediate data |
+
+Pruning works like it does for an ordinary Snowflake table. A query against the dynamic table scans its own micro-partitions. Snowflake uses their metadata to skip partitions whose value ranges cannot match a predicate. For example:
+
+```sql
+SELECT order_id, amount
+FROM stg_orders_clean
+WHERE order_date = DATE '2026-12-01';
+```
+
+This can scan only a small fraction of the table when rows are well-localized by `order_date`. If each micro-partition overlaps a broad range of dates, the same filter may scan many partitions. Clustering on an upstream source does not guarantee the dynamic table's output has the same physical organization. `CLUSTER BY` applies to the dynamic table itself; it can improve locality, but clustering maintenance consumes credits, so use it only when measured query workload justifies it.
+
+Inspect `Partitions scanned / total` and bytes scanned in the query profile's `TableScan` for representative reads. This measures **query pruning**, not refresh cost: incremental refresh has separate work to detect and apply changed upstream data. A well-pruned consumer query does not prove that refresh is cheap, and `REFRESH_MODE = FULL` does not disable pruning for later reads.
+
+> Scope: these storage and micro-partition statements describe a regular Snowflake dynamic table. A `DYNAMIC ICEBERG TABLE` is a distinct Iceberg-backed variant; do not assume its physical storage and external-engine behavior are identical.
+
 At a high level, Snowflake does three things:
 
 1. stores the result of the query as table data

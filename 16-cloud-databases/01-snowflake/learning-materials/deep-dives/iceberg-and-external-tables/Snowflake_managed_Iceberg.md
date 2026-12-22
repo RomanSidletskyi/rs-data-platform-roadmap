@@ -184,7 +184,7 @@ flowchart LR
     T -->|BASE_LOCATION| EV
     EV --> DATA
     EV --> META
-    SP -->|"supported catalog access path"| CAT
+    SP -->|"Horizon Iceberg REST API"| CAT
     SP -->|"reads files"| DATA
 ```
 
@@ -196,7 +196,7 @@ Snowflake is both the writer and the catalog, while the bytes live in your bucke
 
 ### 1. Multi-engine access
 
-You may want Snowflake, Spark, Trino, or another engine to read the same table format.
+Snowflake, Spark, and Trino can read the same logical table, not just files in the same format. Snowflake remains the metadata authority and exposes the table through its account's Horizon Iceberg REST endpoint. The external engine loads Iceberg metadata from Horizon and, on the direct-read path, reads the referenced files on its own compute. See the [Horizon Catalog cookbook](Snowflake_Horizon_Catalog_cookbook.md) for identity and access setup, REST probes, and complete client examples.
 
 ### 2. Better platform portability
 
@@ -432,6 +432,8 @@ Why this recipe works:
 - the publish layer is separated from raw and staging layers
 - external consumers read the same governed table, not a copy
 
+For the consumer-side setup and a test that follows a Snowflake update into both engines, use the [Horizon Catalog cookbook](Snowflake_Horizon_Catalog_cookbook.md).
+
 ```mermaid
 flowchart LR
     RAW["Raw ingestion<br/>native tables"] --> STG["Staging and marts<br/>native tables"]
@@ -552,7 +554,7 @@ That is the heart of table state.
 For Snowflake-managed Iceberg:
 
 - Snowflake is the catalog
-- Snowflake writes metadata files to your external volume
+- Snowflake writes metadata files to the table's configured storage
 - Snowflake performs atomic updates to table state
 
 This is the core difference from plain files in a lake.
@@ -583,17 +585,17 @@ sequenceDiagram
     participant R as Reader engine
     U->>SF: MERGE INTO curated.orders_iceberg
     SF->>ST: Write new Parquet data files (and delete artifacts if used)
+    SF-->>U: Snowflake DML succeeds
+    Note over SF,CAT: Iceberg metadata publication can group changes
     SF->>ST: Write manifest files and manifest list
     SF->>ST: Write new metadata file for snapshot N+1
     SF->>CAT: Atomically move pointer from snapshot N to N+1
-    CAT-->>SF: Commit recorded
-    SF-->>U: Statement succeeds
     R->>CAT: Ask for current table state
     CAT-->>R: Metadata for snapshot N+1
     Note over SF,ST: If the DML fails and rolls back, files already written can remain as orphan files
 ```
 
-Readers see snapshot N until the pointer moves, then snapshot N+1. There is no in-between state, which is the practical meaning of transactional table semantics on object storage.
+External readers see a committed snapshot, not partially written files. The diagram shows one publication, not a guarantee of one externally visible snapshot per Snowflake DML statement: metadata generation can group changes, and a client can still cache an older snapshot. Measure visibility from a fresh external read when it is part of the freshness contract.
 
 Representative write flow:
 
@@ -628,12 +630,12 @@ WHEN NOT MATCHED THEN INSERT (
 Architectural takeaway:
 
 - a write is a table-state publication event
-- each successful commit creates a new table snapshot
+- published snapshots represent committed changes; do not assume one distinct Iceberg snapshot per Snowflake statement
 - consumers read a coherent snapshot, not a half-written folder
 
 ### 17.4 Metadata generation is observable
 
-Snowflake documents that it automatically generates Iceberg metadata and writes it to the `metadata` directory on the external volume.
+Snowflake automatically generates Iceberg metadata and writes it to the table's storage.
 
 You can also force or inspect metadata generation explicitly.
 
@@ -737,7 +739,7 @@ flowchart LR
     MC["Automatic manifest compaction"] -.->|"keeps metadata small"| S4
 ```
 
-Every commit adds a snapshot, and maintenance trims the tail. Do not design consumers that depend on very old snapshots staying available forever.
+As new snapshots are published, maintenance trims the tail. Do not design consumers that depend on very old snapshots staying available forever.
 
 ### 18.3 Target file size is an explicit architectural control
 
@@ -790,9 +792,9 @@ Important distinction:
 
 Do not conflate them.
 
-### 18.5 Storage protection is your responsibility
+### 18.5 Storage protection on an external volume
 
-Snowflake docs are very explicit here:
+When you choose customer-managed storage:
 
 - Iceberg data is in your external cloud storage
 - Snowflake does not provide Fail-safe for that storage

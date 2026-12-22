@@ -37,6 +37,18 @@ flowchart LR
 
 **Measure:** external bytes/list time and refresh freshness versus native scan, query latency, ingestion cost, and replay success. Include the data completeness SLA.
 
+### What the External-to-Native Transition Actually Does
+
+**Discovery** means inspecting schema, key frequencies, nulls, duplicates, and delivery completeness before committing to an ingestion contract. A storage integration grants cloud access, an external stage identifies the path, and an external table registers file metadata and exposes rows through a file format and virtual columns. The warehouse reads registered external files at query time; creating or refreshing the external table does not copy their rows into native storage.
+
+**Lightweight access** means occasional, selective reads whose measured latency and completeness requirements can be met in place. There is no native duplicate to maintain, but warehouse compute, file access, transfer, and metadata maintenance still cost money. Refresh registers file changes; automatic refresh requires supported cloud notifications and is not a guarantee that a complete business batch has arrived.
+
+**Validated and reused often** means the team has an explicit schema, grain, quality and delivery contract, and repeated BI or transformation work justifies a managed ingestion path. Create a separate native table and load it from the stage with `COPY INTO`, or, for a controlled one-time handoff, read the external table with `INSERT ... SELECT`. This is not an in-place table conversion, and an external table is not a prerequisite for `COPY INTO`. Subsequent native queries read Snowflake micro-partitions rather than the partner's source files.
+
+Production promotion must cover file/row completeness, retry-safe ingestion, corrections, late data, and an atomic publication boundary. A successful external `SELECT` alone is not validation: Snowflake documents that scanning errors can skip a file or return only its scanned portion. Do not silently turn exploration into a critical serving pipeline.
+
+[External-table cookbook: cloud configuration, manual/automatic refresh, Parquet, and production native ingestion](../iceberg-and-external-tables/Snowflake_external_tables_cookbook.md)
+
 ```mermaid
 flowchart TD
     A["Partner files land in cloud storage"] --> B{"Main requirement"}
@@ -51,8 +63,12 @@ flowchart TD
 **Scenario:** Snowflake is the transformation authority; a Spark/Trino engine wants the same curated dataset.
 
 - **Native table:** simplest Snowflake-centered serving. Best default when Snowflake is the only required consumer.
-- **Snowflake-managed Iceberg:** Snowflake owns Iceberg catalog state; table files can use Snowflake-managed storage or an external volume. Consider when external engines need the same table contract and a supported access route exists.
-- **Separate exports:** keep native serving and publish files only when consumers need snapshots rather than shared table state.
+- **Snowflake-managed Iceberg:** Snowflake owns the Iceberg catalog state; table files can use Snowflake-managed storage or an external volume. Consider it when external engines need the same schema and committed Iceberg snapshots, not a separately exported copy.
+- **Separate exports:** keep native serving and publish versioned files when consumers need a periodic extract rather than shared table state.
+
+**How Spark or Trino connects:** configure an Iceberg REST catalog pointing to the Snowflake account's **Horizon Catalog** endpoint (`https://<account_identifier>.snowflakecomputing.com/polaris/api/catalog`). The REST parameter `warehouse` selects the Snowflake **database**, not a compute warehouse. Horizon checks the client's Snowflake role and returns table metadata and, when supported and requested, temporary storage credentials. For the direct-read path, the external engine reads the snapshot's files from object storage and executes the query on its own compute. No separate catalog or copy is required. Native Snowflake tables are not exposed through this Iceberg API.
+
+[Horizon Catalog walkthrough: Snowflake setup, REST, Spark, and Trino](../iceberg-and-external-tables/Snowflake_Horizon_Catalog_cookbook.md)
 
 **Recommendation:** use native tables until cross-engine table semantics are a concrete requirement. Use Snowflake-managed Iceberg for a stable, versioned publish boundary, not for every staging table.
 
@@ -175,13 +191,52 @@ flowchart TD
 
 ## 10. CTE, Temporary Table, Or Maintained Model?
 
-**Scenario:** A costly subquery is referenced by multiple parts of a report.
+**Scenario:** Several reports repeatedly scan and aggregate the same orders, and their consumers can use a shared daily grain.
 
 - **CTE:** best starting point for clarity; optimizer behavior is plan-dependent.
 - **Temporary/intermediate table:** consider if profile proves repeated work and the materialization can be reused enough to cover write/storage/lifecycle cost.
-- **Curated model:** choose when the logic is a shared data contract, not just a local query optimization.
+- **Maintained model:** a durable, named table or view whose definition is version-controlled, deployed, tested, and owned as a data product. It is a modeling and operating pattern, not one Snowflake object or feature. Choose it when the logic and grain form a shared data contract, not just a local query optimization.
 
 **Recommendation:** do not use “CTEs are always recomputed” as a rule. Check the actual operator graph and compare total pipeline plus consumer cost.
+
+### What "Maintained Model" Means In Practice
+
+A maintained model has an explicit grain, a stable schema and owner, and a process that keeps its definition and, when materialized, its data current. An ordinary view is a maintained definition but still computes from its sources at query time; a maintained table stores results that a job or Snowflake feature refreshes. For example, if multiple dashboards need daily revenue by region, publish one table at grain `(order_date, region)` rather than making each dashboard repeat the same join and aggregation.
+
+One implementation is a dbt table model, rebuilt on a schedule or deployment:
+
+```sql
+-- models/mart/daily_revenue_by_region.sql
+{{ config(materialized='table') }}
+
+SELECT
+    order_date,
+    region,
+    SUM(net_amount) AS revenue,
+    COUNT(*) AS order_count
+FROM {{ ref('fct_orders') }}
+GROUP BY order_date, region
+```
+
+Consumers then query the maintained result:
+
+```sql
+SELECT order_date, region, revenue, order_count
+FROM {{ ref('daily_revenue_by_region') }}
+WHERE order_date >= DATEADD(day, -30, CURRENT_DATE());
+```
+
+The dbt job (or another orchestrator) owns deployment and rebuild cadence; the table does not update itself merely because it is queried. `materialized='table'` is a straightforward full-rebuild example, not a recommendation to rebuild a large model every few minutes. Incremental dbt models can reduce refresh work, but must correctly handle late-arriving orders, corrections, deletes, and every affected aggregate group. Define the source change contract and backfill policy before choosing an incremental strategy.
+
+Other implementations can use a Snowflake Dynamic Table, a materialized view, or a scheduled table-building workflow. These mechanisms have different refresh semantics and restrictions; they are implementation choices for the maintained result, not synonyms for "maintained model." Choose based on who owns refresh, what query shape is supported, required freshness, and whether automatic or explicit maintenance control is needed.
+
+| Use a maintained model when | Keep computation at query time when |
+| --- | --- |
+| Multiple consumers reuse the same stable business logic and grain. | The query is one-off, cheap, low-frequency, or consumer-specific. |
+| Repeated scan/join/aggregation cost or latency is measured and materialization meets the freshness target. | The base query already meets the SLA, or refresh/storage cost exceeds the avoided query cost. |
+| A team can own schema changes, tests, backfills, freshness alerts, and incidents. | No owner exists for data correctness and refresh failures, or the result becomes stale before consumers can use it. |
+
+For a view, the main benefits are a reusable, governed definition and consistent semantics; it does not by itself avoid the underlying scan or aggregation. For a stored result, work shifts rather than disappears: consumers may read a smaller/faster table, while the platform pays for storage and refresh compute and accepts some refresh lag. Compare refresh duration/failures and credits plus storage with aggregate downstream query volume, p95 latency, and cost. Test row grain, totals against the source, freshness after late data, and behavior after corrections. If consumers need different grains or freshness contracts, one shared model may not fit all of them.
 
 ```mermaid
 flowchart TD
@@ -189,7 +244,7 @@ flowchart TD
     B --> C{"Profile shows repeated<br/>expensive work?"}
     C -->|"No"| K["Keep the CTE"]
     C -->|"Yes"| D{"Shared data contract?"}
-    D -->|"Yes"| M["Curated maintained model"]
+    D -->|"Yes"| M["Maintained model<br/>shared data contract"]
     D -->|"No"| T["Temporary table if reuse covers<br/>write, storage and lifecycle cost"]
 ```
 

@@ -1,5 +1,7 @@
 # Snowflake External Tables
 
+For complete configuration and executable workflow examples, read the [external-table cookbook](Snowflake_external_tables_cookbook.md). It connects discovery to native ingestion and covers production validation, retries, corrections, deletes, scheduling, and operational checks.
+
 ## 1. Why This Topic Matters
 
 Not every dataset should be loaded into native warehouse tables immediately.
@@ -289,7 +291,7 @@ flowchart LR
     NT --> Q2["Queries read optimized native storage"]
 ```
 
-The trade-off is paying the load cost once with `COPY INTO` versus paying the file-scan cost on every query with an external table. Repeated heavy queries usually favor loading.
+The trade-off is paying ingestion and native-storage costs versus keeping queries dependent on external file scans. Repeated heavy queries often favor loading, but cache, query frequency, freshness, and file layout affect the measured result. `COPY INTO` tracks loaded files for duplicate-load prevention; that history is not a permanent business-level idempotency contract.
 
 ---
 
@@ -318,7 +320,7 @@ For Parquet-only data, current Snowflake documentation also describes Parquet Di
 Pattern:
 
 - raw partner files land in object storage
-- Snowflake external tables expose them immediately for validation
+- Snowflake external tables expose registered files for discovery and profiling
 - once schema and quality rules are clear, `COPY INTO` loads them into native raw tables
 - downstream models operate on native or curated publish tables, not directly on raw external files forever
 
@@ -448,6 +450,8 @@ Scenario:
 
 Recipe:
 
+The following is a one-time illustration, not a production retry/replay implementation. Repeating the `INSERT` duplicates rows; recreating a native table discards its previous state. For the complete controlled workflow, use the [production ingestion recipe](Snowflake_external_tables_cookbook.md#5-production-native-ingestion-validate-then-publish).
+
 ```sql
 CREATE OR REPLACE TABLE raw.orders_ingested (
     order_id STRING,
@@ -476,7 +480,9 @@ This handoff is useful when you want:
 
 - stable warehouse tables for joins and downstream transforms
 - explicit ingestion timestamps
-- repeatable replay logic
+- a starting point for implementing replay, not replay safety by itself
+
+Do not use successful external scans as the only completeness check. Snowflake documents that file scanning errors can skip files or return partially scanned rows. The cookbook's production path loads an explicit file manifest into native landing storage with `ON_ERROR = ABORT_STATEMENT`, validates the batch, and only then publishes it.
 
 ---
 

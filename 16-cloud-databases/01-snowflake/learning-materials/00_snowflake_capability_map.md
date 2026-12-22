@@ -170,6 +170,7 @@ The links below are the file-level inventory. Collection READMEs are included as
 - [Query performance track index](deep-dives/query-performance/README.md)
 - [Execution plan analysis](deep-dives/query-performance/01_execution_plan_analysis.md)
 - [Performance metrics reference](deep-dives/query-performance/02_metrics_reference.md)
+- [Query Performance Diagnosis Playbook](deep-dives/query-performance/12_performance_diagnosis_playbook.md)
 - [Table and storage performance](deep-dives/query-performance/03_table_and_storage_performance.md)
 - [SQL patterns and operators](deep-dives/query-performance/04_sql_patterns_and_operators.md)
 - [Caching](deep-dives/query-performance/05_caching.md)

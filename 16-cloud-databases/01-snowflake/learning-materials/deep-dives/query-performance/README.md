@@ -8,6 +8,7 @@ The course does not teach a universal “make Snowflake faster” recipe. It tea
 
 1. [Execution-plan analysis](01_execution_plan_analysis.md): establish the investigation method.
 2. [Metrics reference](02_metrics_reference.md): learn what each query- and operator-level metric can and cannot tell you.
+   - [Query Performance Diagnosis Playbook](12_performance_diagnosis_playbook.md): follow evidence from elapsed time and profile signals through pruning, skew, spill, fixes, controlled verification, cost, and cross-engine metrics.
 3. [Table and storage performance](03_table_and_storage_performance.md): compare native, external, and Iceberg access paths.
 4. [SQL patterns and operators](04_sql_patterns_and_operators.md): study query shapes with short bad/better examples and semantic caveats.
 5. [Caching](05_caching.md): distinguish persisted result reuse, local warehouse cache, and metadata/pruning.
@@ -23,6 +24,7 @@ The course does not teach a universal “make Snowflake faster” recipe. It tea
 flowchart LR
     subgraph METHOD["Method"]
         G01["01 Execution-plan analysis"] --> G02["02 Metrics reference"]
+        G02 --> G12["12 Diagnosis playbook"]
     end
     subgraph MECH["Mechanics"]
         G03["03 Table and storage"] --> G04["04 SQL patterns"] --> G05["05 Caching"]
@@ -33,7 +35,7 @@ flowchart LR
     subgraph PRACTICE["Practice"]
         G09["09 Interview questions"] --> T10["10 Task set"]
     end
-    G02 --> G03
+    G12 --> G03
     G05 --> G06
     G08 --> G09
 ```
@@ -46,6 +48,7 @@ The route moves from method, to mechanisms, to costed decisions, then to defendi
 | --- | --- |
 | Long end-to-end time with unclear cause | [Execution-plan analysis](01_execution_plan_analysis.md) |
 | Queueing, spill, scan, fan-out, or network metrics | [Metrics reference](02_metrics_reference.md) |
+| Need a full investigation from symptom to verified fix, or compare database-engine metrics | [Query Performance Diagnosis Playbook](12_performance_diagnosis_playbook.md) |
 | Repeated filters over native, external, or Iceberg data | [Table and storage performance](03_table_and_storage_performance.md) |
 | Large joins, windows, `FLATTEN`, CTEs, or sorts | [SQL patterns and operators](04_sql_patterns_and_operators.md) |
 | Fast second run, slow first run, or suspend/resume questions | [Caching](05_caching.md) |

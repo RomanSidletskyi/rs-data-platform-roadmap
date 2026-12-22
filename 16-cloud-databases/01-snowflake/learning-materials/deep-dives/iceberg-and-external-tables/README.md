@@ -6,7 +6,9 @@ This deep-dive brings together Snowflake's file-query and open-table patterns. T
 
 1. [Table type decision guide](Snowflake_table_type_decision_guide.md) for the four-way decision framework.
 2. [External tables](Snowflake_external_tables.md) for file-level access, schema-on-read, partitions, and refresh.
+   - [External-table cookbook](Snowflake_external_tables_cookbook.md) for AWS IAM and stage setup, manual and event-driven access, Parquet variation, and a retry-safe native production pipeline.
 3. [Snowflake-managed Iceberg](Snowflake_managed_Iceberg.md) for Snowflake-owned Iceberg metadata and publishing.
+   - [Horizon Catalog cookbook](Snowflake_Horizon_Catalog_cookbook.md) to publish one table, configure external access, and read the same Iceberg snapshots from Spark and Trino.
 4. [Externally managed Iceberg](Snowflake_externally_managed_Iceberg.md) for remote catalog ownership, refresh, and write boundaries.
 5. [Open Catalog](Snowflake_Open_Catalog.md) for catalog roles and Snowflake integration, then review its [cookbook](Snowflake_Open_Catalog_cookbook.md).
 6. Use the [externally managed Iceberg cookbook](Snowflake_externally_managed_Iceberg_cookbook.md) for the end-to-end remote-catalog workflows.
@@ -84,6 +86,8 @@ Always identify the metadata authority and object type before choosing a refresh
 ## Open Catalog and Horizon Catalog
 
 Snowflake's current guidance distinguishes the paths. New customers should use Horizon Catalog for external-engine access to Snowflake-managed Iceberg tables. Current Snowflake documentation states that a new customer cannot create their first Snowflake Open Catalog account; existing Open Catalog customers can continue using it and create additional accounts. Open Catalog material remains important for existing deployments and for designs where it is the actual remote catalog authority. Recheck onboarding and feature availability before implementing a production design.
+
+For the direct path, Spark or Trino calls the account's Horizon Iceberg REST endpoint for table metadata and reads the referenced files from object storage. No Open Catalog synchronization is needed. See the [Horizon Catalog cookbook](Snowflake_Horizon_Catalog_cookbook.md) for the setup and verification.
 
 ## Current Documentation
 
