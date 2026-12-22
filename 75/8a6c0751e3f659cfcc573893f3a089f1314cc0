@@ -1,0 +1,65 @@
+16-cloud-databases/01-snowflake/learning-materials/deep-dives/iceberg-and-external-tables/Snowflake_managed_Iceberg.md
+  s_de2cbe87f3f352::t_9d203a00e86c4f 187,199,435-436,557,598,633,638,742
+  s_de2cbe87f3f352::t_144774d7cc02d3 588-589,795,797
+16-cloud-databases/01-snowflake/learning-materials/deep-dives/iceberg-and-external-tables/Snowflake_external_tables.md
+  s_de2cbe87f3f352::t_772b0d46501f92 3-4,294,323,453-454,483-485
+16-cloud-databases/01-snowflake/learning-materials/deep-dives/query-performance/08_architecture_decisions.md
+  s_de2cbe87f3f352::t_772b0d46501f92 40-51
+  s_de2cbe87f3f352::t_f4c61e4f71ee24 198,204,229,239-240,247
+  s_de2cbe87f3f352::t_9d203a00e86c4f 66-71
+  s_de2cbe87f3f352::t_61ad4c42301844 194,202-203,205-228,230-238
+16-cloud-databases/01-snowflake/learning-materials/deep-dives/iceberg-and-external-tables/README.md
+  s_de2cbe87f3f352::t_772b0d46501f92 9
+  s_de2cbe87f3f352::t_9d203a00e86c4f 11,90
+  s_de2cbe87f3f352::t_1f2bb29c3f0aac 91
+16-cloud-databases/01-snowflake/learning-materials/deep-dives/Snowflake_dynamic_tables.md
+  s_de2cbe87f3f352::t_6e6e13dec1cb0e 128-178
+16-cloud-databases/01-snowflake/learning-materials/deep-dives/query-performance/06_optimization_features_and_hidden_costs.md
+  s_de2cbe87f3f352::t_426f7c315f410c 16-17,59-75,94-110,128-166,169-176,185-201,217-223,225-231,327-328,340-349,360-367,376-391,423,428,475,480-481
+  s_de2cbe87f3f352::t_5d459ba31b4de9 350-359
+  s_de2cbe87f3f352::t_d23010634e2030 224,401
+  s_de2cbe87f3f352::t_61832c3a2c0096 243-263,476
+  s_de2cbe87f3f352::t_ff304c713850e0 268
+  s_de2cbe87f3f352::t_97cf2e5734fbf0 232-242,264-267,269-326,477-479
+  s_de2cbe87f3f352::t_2cc67acdb993c8 167-168
+  s_de2cbe87f3f352::t_c7750a9e79e19f 392
+16-cloud-databases/01-snowflake/learning-materials/deep-dives/query-performance/12_performance_diagnosis_playbook.md
+  s_de2cbe87f3f352::t_6832b663597ecd 1-58,60-115,117-122,124-219,221-241,243-249,251-257,260-261,263-268,278-289,291-342,433-452,454,456-457,459-460,463-465,467,469-470,472-489,492-504,506-615
+  s_de2cbe87f3f352::t_6e8269e23447cb 123,242,250,258-259,262,269-277,290,453,458,461-462,466,468,471,490-491
+  s_de2cbe87f3f352::t_5d3e6748d5fb91 59,455,505
+  s_de2cbe87f3f352::t_533d48eb589153 116
+  s_de2cbe87f3f352::t_847fccfd4cc8be 220
+  s_de2cbe87f3f352::t_bccb60b0a35788 343-432
+16-cloud-databases/01-snowflake/learning-materials/deep-dives/query-performance/README.md
+  s_de2cbe87f3f352::t_f291eb775b96c6 11,51
+  s_de2cbe87f3f352::t_533d48eb589153 27,38
+16-cloud-databases/01-snowflake/learning-materials/deep-dives/iceberg-and-external-tables/Snowflake_Horizon_Catalog_cookbook.md
+  s_de2cbe87f3f352::t_56edcf4f31c19d 95-103
+  s_de2cbe87f3f352::t_144774d7cc02d3 81,108,112-126,130,231-232
+  s_de2cbe87f3f352::t_9d203a00e86c4f 1-80,82-94,104-107,109-111,127-129,131-230,233-257
+16-cloud-databases/01-snowflake/learning-materials/deep-dives/iceberg-and-external-tables/Snowflake_external_tables_cookbook.md
+  s_de2cbe87f3f352::t_118fafb277c53c 33,73-95,126-133,473,542,732-754,793,795,797,815,872
+  s_de2cbe87f3f352::t_772b0d46501f92 1-32,34-38,40-72,96-125,134-148,150-472,474-541,543-679,694-731,755-792,794,796,798-814,816-848,871,873-896
+  s_de2cbe87f3f352::t_a30d2c09f8f6b3 863-866
+  s_de2cbe87f3f352::t_a2aa69d71c24c2 39,149,680-693,849-862,867-870
+16-cloud-databases/01-snowflake/learning-materials/00_snowflake_capability_map.md
+  s_de2cbe87f3f352::t_da72b8c8dfb709 173
+16-cloud-databases/01-snowflake/learning-materials/01_learning_paths.md
+  s_de2cbe87f3f352::t_82c34d449e1025 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "758a6c0751e3f659cfcc573893f3a089f1314cc0",
+  "prompts": {},
+  "sessions": {
+    "s_de2cbe87f3f352": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "9c1cc321-7036-4ab3-86a1-7eaea0e4e27e",
+        "model": "unknown"
+      },
+      "human_author": "Roman Sidletskyi <30626559+RomanSidletskyi@users.noreply.github.com>"
+    }
+  }
+}
