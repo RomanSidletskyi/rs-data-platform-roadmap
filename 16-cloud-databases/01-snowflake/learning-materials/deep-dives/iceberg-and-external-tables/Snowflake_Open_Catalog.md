@@ -292,7 +292,7 @@ CREATE OR REPLACE CATALOG INTEGRATION my_open_catalog_int
   TABLE_FORMAT = ICEBERG
   REST_CONFIG = (
     CATALOG_URI = 'https://org-account.snowflakecomputing.com/polaris/api/catalog'
-    CATALOG_NAME = 'snowflake_sync_catalog'
+    CATALOG_NAME = 'snowflake_publish_catalog'
   )
   REST_AUTHENTICATION = (
     TYPE = OAUTH
@@ -313,13 +313,13 @@ ALTER DATABASE analytics_db
 Representative table creation:
 
 ```sql
-CREATE OR REPLACE ICEBERG TABLE analytics_db.curated.orders_publish (
+CREATE OR REPLACE ICEBERG TABLE analytics_db.open_catalog.orders_publish (
   order_id NUMBER,
   order_date DATE,
   net_amount NUMBER(18,2)
 )
 CATALOG = 'SNOWFLAKE'
-EXTERNAL_VOLUME = 'LAKEHOUSE_EXT_VOL';
+EXTERNAL_VOLUME = 'PUBLISH_EXT_VOL';
 ```
 
 Important nuance:
@@ -355,6 +355,24 @@ In this mode you think less about one table and more about:
 - centralized access control and possibly credential vending
 
 This is the mode where Open Catalog behaves like a true platform product, not only a connector.
+
+### 6.4 Key takeaways from the read and publish workflows
+
+| Question | Mode A: Snowflake reads from Open Catalog | Mode B: Snowflake publishes to Open Catalog |
+|---|---|---|
+| Who creates the source table? | Spark connects directly to `central_catalog` and creates `analytics.orders`. Snowflake registers `orders_oc` as a reference to it. | Snowflake creates `analytics_db.open_catalog.orders_publish`. Spark or Trino reads the published table without creating it. |
+| Who commits snapshots and tracks the current metadata? | Spark commits through Open Catalog, which is the authority for `orders`. | Snowflake commits and remains the authority because the table uses `CATALOG = 'SNOWFLAKE'`. |
+| What type of catalog is it in Open Catalog? | `central_catalog` is **internal** to Open Catalog, but **external** to the Snowflake SQL engine. | `snowflake_publish_catalog` is **external** in Open Catalog because Snowflake controls the source table. |
+| How do readers get updates? | `AUTO_REFRESH` polls the external catalog for metadata changes to the registered table. | `CATALOG_SYNC` publishes the registration and metadata updates. External engines read the same files without receiving a second copy of the data. |
+| What access does Snowflake need to storage in these examples? | Read access through `LAKEHOUSE_EXT_VOL`. | Write access through `PUBLISH_EXT_VOL`; the publisher and external readers have separate catalog credentials. |
+
+- **A data file is not a registered Iceberg table.** A plain Parquet file can be queried through a stage or used as input when Spark creates an Iceberg table. Putting a file in S3 does not register it or include it in an Iceberg snapshot. The Mode A registration expects an existing Iceberg table.
+- **Read the SQL settings as separate decisions.** `CATALOG` identifies the authority for the table; `EXTERNAL_VOLUME` controls where Snowflake accesses the files. In Mode B, `CATALOG_SYNC` names the integration for publication, and that integration's `CATALOG_NAME` identifies the existing destination catalog. Creating the integration alone neither creates that catalog nor enables sync. `CATALOG = 'SNOWFLAKE'` does not require the files to be stored by Snowflake.
+- **Catalog access and storage access are independent checks.** OAuth and catalog roles control operations on the catalog. An external volume or catalog-vended credentials provide access to the underlying files. Seeing a table in a catalog listing does not prove that the engine can read its files.
+- **Discovery is not refresh.** `AUTO_REFRESH` on `orders_oc` does not register other tables in Snowflake. Likewise, `catalog_sync_name` confirms Mode B's configured destination, not that an external engine can read the latest snapshot. Verify publication by querying the table from the external engine.
+- **The service is not the protocol.** Snowflake Open Catalog is a managed service based on Apache Polaris. AWS Glue Data Catalog is a different provider that also supports the Iceberg REST API. If Glue is the catalog authority, Snowflake can connect to Glue directly; Open Catalog is not an intermediary.
+
+For the complete lab steps, see [Scenario 1: Query a table registered in Open Catalog](./Snowflake_Open_Catalog_cookbook.md#3-scenario-1-query-a-table-registered-in-open-catalog-from-snowflake) and [Scenario 2: Sync Snowflake-managed Iceberg to Open Catalog](./Snowflake_Open_Catalog_cookbook.md#4-scenario-2-sync-snowflake-managed-iceberg-to-open-catalog).
 
 ---
 
