@@ -1,5 +1,7 @@
 # DBT Orchestration, Deployment, CI/CD, and Monitoring
 
+For Snowflake-managed execution, native artifact imports, and Snowflake Tasks orchestration, see the [dbt Projects on Snowflake cookbook](../../16-cloud-databases/01-snowflake/learning-materials/deep-dives/Snowflake_dbt_projects.md).
+
 ## Who should do what
 
 Good responsibility split:

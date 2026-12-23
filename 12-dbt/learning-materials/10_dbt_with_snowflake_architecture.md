@@ -1,5 +1,7 @@
 # DBT with Snowflake Architecture
 
+For the Snowflake-managed runtime and the native `DBT PROJECT` object, see the [dbt Projects on Snowflake cookbook](../../16-cloud-databases/01-snowflake/learning-materials/deep-dives/Snowflake_dbt_projects.md).
+
 ## Why dbt and Snowflake work well together
 
 Snowflake is a strong fit for dbt because:
