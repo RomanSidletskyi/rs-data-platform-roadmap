@@ -76,10 +76,10 @@ The local manifest is a **candidate publication record**, not yet proof of deliv
 The object layout separates data and control records:
 
 ```text
-<run-prefix>/landing/orders/batch_id=orders-0042/data/partition=0/offsets=....jsonl.gz
-<run-prefix>/landing/orders/batch_id=orders-0042/data/partition=1/offsets=....jsonl.gz
-<run-prefix>/landing/orders/batch_id=orders-0042/data/partition=2/offsets=....jsonl.gz
-<run-prefix>/control/orders/batch_id=orders-0042/_manifest.json
+<run-prefix>/landing/orders/orders-0042/data/partition=0/offsets=....jsonl.gz
+<run-prefix>/landing/orders/orders-0042/data/partition=1/offsets=....jsonl.gz
+<run-prefix>/landing/orders/orders-0042/data/partition=2/offsets=....jsonl.gz
+<run-prefix>/control/orders/orders-0042/_manifest.json
 ```
 
 Configure any future storage event subscription or Snowpipe file-discovery path to select the data prefix only. A manifest is a control object, not a data file.

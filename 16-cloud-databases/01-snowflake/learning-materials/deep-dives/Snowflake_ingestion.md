@@ -16,6 +16,8 @@ Snowpipe loads files **as soon as they are available in a stage**, which makes i
 
 For the producer side of this flow—Kafka sinks, database CDC, REST extractors, object layout, access, delivery completeness, monitoring, and recovery—see [Files in object storage: publish, verify, and operate](ingestion/01_files_in_object_storage.md). This guide remains the overview for Snowflake loading; the linked deep dive stops when objects are ready for Snowflake to consume.
 
+For the detailed **file** path, follow this order: [Stage and storage integration](ingestion/04_stage_and_storage_integration.md) → [file formats](ingestion/05_file_formats_and_parsing.md) → [`COPY INTO` batch loading](ingestion/06_copy_into_batch_loading.md) → [Snowpipe file auto-ingest](ingestion/07_snowpipe_file_auto_ingest.md). For **row-oriented** ingestion, start instead with [Snowpipe Streaming: direct SDK ingestion, Kafka, and production recovery](ingestion/08_snowpipe_streaming.md).
+
 ```mermaid
 flowchart LR
     INT[Storage integration<br/>trust to cloud IAM] --> STG[External stage<br/>URL + integration]
@@ -31,6 +33,8 @@ flowchart LR
 ---
 
 ## 2. Stages
+
+For an end-to-end Azure setup, stage and integration configuration, diagnostic recipes, and production access decisions, see [Snowflake Stage: storage access, integrations, and production boundaries](ingestion/04_stage_and_storage_integration.md).
 
 A stage is a Snowflake object that points to file storage. A stage can be:
 
@@ -53,7 +57,7 @@ Use when:
     CREATE OR REPLACE STAGE ext_raw_stage
       URL='s3://company-raw/';
 
-If the URL ends with `/`, Snowflake treats it as a bucket prefix and loads objects under that path.
+End the URL with `/` to scope the stage to that directory-like prefix. Creating the stage does not load any objects; it makes the location addressable by a later command such as `COPY INTO`.
 
 ### 2.3 Path usage
 
@@ -157,6 +161,8 @@ Snowflake’s official S3 automated Snowpipe flow is documented around storage i
 
 ## 4. File Formats
 
+For production contracts, versioned format rollout, Azure/AWS examples, debugging, and parser options, see [Snowflake File Formats](ingestion/05_file_formats_and_parsing.md).
+
 File formats define how Snowflake parses files during load.
 
 `CREATE FILE FORMAT` is the standard object used for this.
@@ -194,6 +200,8 @@ CSV is usually the most fragile format operationally because of delimiter, quoti
 ---
 
 ## 5. COPY INTO — Core Loading Primitive
+
+For the complete verifier-gated batch dispatcher, per-file load ledger, Task automation, recovery, and monitoring, see [`COPY INTO`: verified batches, automation, and recovery](ingestion/06_copy_into_batch_loading.md).
 
 `COPY INTO <table>` is Snowflake’s main command for batch loading from files into tables. It supports:
 - selecting files by path or pattern
@@ -473,6 +481,8 @@ use explicit `COPY INTO` options rather than relying on inherited stage defaults
 ---
 
 ## 10. Snowpipe
+
+For the full AWS/S3 and Azure/Event Grid setup, notification integration, group-stage pipes, per-file monitoring, retries, and a verifier-backed downstream release procedure, see [Snowpipe: automated file ingestion on Azure and AWS](ingestion/07_snowpipe_file_auto_ingest.md).
 
 Snowpipe loads data from files automatically when they appear in a stage. It is designed for micro-batch / near-real-time file ingestion.
 
@@ -846,6 +856,8 @@ Be stricter with:
 
 ## 17. Batch vs Snowpipe
 
+For the row-oriented alternative, the [Snowpipe Streaming guide](ingestion/08_snowpipe_streaming.md) starts with a direct SDK lab and covers channels, recovery, Kafka Connector v4, and sizing.
+
 ### Batch COPY INTO
 Better when:
 - predictable schedules
@@ -867,8 +879,8 @@ Architectural summary:
 | Trigger | schedule or manual | file event or REST call | client SDK, REST, or Kafka connector |
 | Compute | your warehouse | serverless | serverless |
 | Typical latency | schedule interval | minutes | seconds |
-| Load history retention | 64 days | 14 days | channel offsets |
-| Default `ON_ERROR` | `ABORT_STATEMENT` | `SKIP_FILE` | error tables / telemetry |
+| Operational evidence | file load history | file load history | channel status, error history and source reconciliation |
+| Default `ON_ERROR` | `ABORT_STATEMENT` | `SKIP_FILE` | `CONTINUE` (high-performance); enable error logging for rejects |
 | `PURGE` | supported | not supported | n/a |
 
 ```mermaid

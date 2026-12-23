@@ -5,6 +5,8 @@ These guides expand capabilities that need more than a syntax reminder. Each inc
 - [Views and data access policies](02_security_views.md)
 - [Data loading patterns](03_data_loading_patterns.md)
 - [Incremental processing](04_incremental_processing.md)
+- [Task graphs: build, operate, and recover](Snowflake_task_graphs.md)
+- [dbt Projects on Snowflake: build, deploy, orchestrate, and operate](Snowflake_dbt_projects.md)
 - [Query performance and optimization](query-performance/README.md)
 - [Snowflake ingestion](Snowflake_ingestion.md)
 - [Ingestion deep dives: files, producers, and delivery reliability](ingestion/README.md)

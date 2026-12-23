@@ -65,7 +65,8 @@ Not every capability needs all three. Follow the links that exist and expand a t
 | --- | --- | --- | --- | --- |
 | `MERGE` and incremental SQL | Insert/update target rows based on source changes | Keys, deduplication, transaction basics | [Detailed incremental guide](deep-dives/04_incremental_processing.md) | Flexible control, but correctness depends on stable keys and replay semantics |
 | Streams | Track change metadata for supported table changes | DML and change-processing concepts | [Quick reference: processing](reference/04_processing_and_recovery.md); [Detailed incremental guide](deep-dives/04_incremental_processing.md) | Consumption/offset behavior must be understood to avoid missed or repeated work |
-| Tasks and task graphs | Schedule and connect SQL or procedure execution | SQL, roles, warehouse/serverless compute | [Quick reference: processing](reference/04_processing_and_recovery.md); [Detailed incremental guide](deep-dives/04_incremental_processing.md) | Native orchestration has boundaries for cross-system workflows and observability |
+| Tasks and task graphs | Schedule and connect SQL or procedure execution | SQL, roles, warehouse/serverless compute | [Quick reference: processing](reference/04_processing_and_recovery.md); [Incremental processing and task options](deep-dives/04_incremental_processing.md); [Task graph guide](deep-dives/Snowflake_task_graphs.md) | Native orchestration has boundaries for cross-system workflows and observability |
+| dbt Projects on Snowflake | Deploy and run dbt Core or Fusion as a native schema object | SQL, dbt models and tests, roles, warehouses | [Native dbt Projects cookbook](deep-dives/Snowflake_dbt_projects.md) | Managed runtime reduces runner ownership but has version and command boundaries; successful builds do not prove data publication |
 | Dynamic tables | Declarative transformation with a target freshness objective | SQL dependencies and freshness needs | [Detailed incremental guide](deep-dives/04_incremental_processing.md) | Less procedural control; supported query patterns and refresh behavior matter |
 | Stored procedures and Snowflake Scripting | Encapsulate procedural logic near data | SQL and execution roles | [Quick reference: processing](reference/04_processing_and_recovery.md) | In-database logic can simplify calls but create platform-specific coupling |
 | UDFs and UDTFs | Reusable scalar or table-returning logic | SQL or supported language runtime | [Scalar, tabular, and performance examples](reference/snowflake_functions.md); [Quick reference: processing](reference/04_processing_and_recovery.md) | Reuse versus debugging, governance, and runtime constraints |
@@ -160,6 +161,8 @@ The links below are the file-level inventory. Collection READMEs are included as
 - [Views and data access policies](deep-dives/02_security_views.md)
 - [Data loading patterns](deep-dives/03_data_loading_patterns.md)
 - [Incremental processing](deep-dives/04_incremental_processing.md)
+- [Task graphs: build, operate, and recover](deep-dives/Snowflake_task_graphs.md)
+- [dbt Projects on Snowflake: build, deploy, orchestrate, and operate](deep-dives/Snowflake_dbt_projects.md)
 - [Query performance overview](deep-dives/05_query_performance.md)
 - [Snowflake dynamic tables](deep-dives/Snowflake_dynamic_tables.md)
 - [Snowflake ingestion](deep-dives/Snowflake_ingestion.md)
