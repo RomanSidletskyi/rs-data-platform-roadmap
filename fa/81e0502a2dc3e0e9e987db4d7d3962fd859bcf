@@ -1,0 +1,27 @@
+16-cloud-databases/01-snowflake/learning-materials/deep-dives/iceberg-and-external-tables/Snowflake_Open_Catalog.md
+  s_af77e8edae954f::t_f72f132125565f 295,316,322,359-375
+  s_af77e8edae954f::t_3ac3cb30cf21e2 376
+16-cloud-databases/01-snowflake/learning-materials/deep-dives/iceberg-and-external-tables/Snowflake_Open_Catalog_cookbook.md
+  s_af77e8edae954f::t_3628fe9a6265b9 63-64,66-67,69-70,75-76
+  s_af77e8edae954f::t_e7308bc1dd51e6 302-321
+  s_af77e8edae954f::t_4aab70cd6e3c06 61,78,80,82-88,90,96,98,100,102,104,106,108,110,113,115,117,119,121-122,124-125,127,129,131,133,135,137,140,142,145,147,149,151-166,168-200,202,204,206,208,210-223,225-227,231,237,242,244,248-250,258,264-267,274,281-284,290,292-297,299
+  s_af77e8edae954f::t_39a9e3247af332 52,54,56,58-60,62,65,68,71-74,77,79,81,89,91-95,97,99,101,103,105,107,109,111-112,114,116,118,120,123,126,128,130,132,134,136,138-139,141,143-144,146,148,150,201,203,205,207,209,224,230,232-234,257,259-261,279,286
+  s_af77e8edae954f::t_148f1bcdcd2e38 327-329,331-358,360-362,365-368,370-386,389-412,414-417,419-423,426,430,435-437,442,445,449-451,454,460-465,468-472,476-480,483-490,492,494,496-512,520-521,528-530,533-543
+  s_af77e8edae954f::t_d59814525e82ab 280
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fa81e0502a2dc3e0e9e987db4d7d3962fd859bcf",
+  "prompts": {},
+  "sessions": {
+    "s_af77e8edae954f": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "8dbcaa43-a5ec-419c-86b5-70be0d827f11",
+        "model": "unknown"
+      },
+      "human_author": "Roman Sidletskyi <30626559+RomanSidletskyi@users.noreply.github.com>"
+    }
+  }
+}
